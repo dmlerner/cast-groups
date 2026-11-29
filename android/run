@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# android/run: build, test and install the Cast groups app without putting Gradle output in Google Drive.
+#
+# Gradle's build dirs (-PbuildRoot, see build.gradle.kts) and project cache live in $BUILD
+# (default ~/.local/share/cast-groups/android-build/); Insync never sees them.
+#
+#   android/run build                       release APK (debug-signed): prints its path
+#   android/run test                        JVM unit tests (starts tools/mock_server.py itself)
+#   android/run install-emulator <serial>   install, adb reverse to the mock server, start the activity with
+#                                           server+token (mock server: tools/mock_server.py, port $MOCK_PORT, token "test")
+#   android/run install-phone               install on Alex's Pixel 8 (serial PHONESERIAL0) pointed at the real backend, open it,
+#                                           screenshot, re-lock (exit 3 if the phone is not on adb)
+#   android/run shot <serial> <name>        screenshot into $BUILD/shots/<name>.png (prints the path)
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+BUILD="${CAST_ANDROID_BUILD:-$HOME/.local/share/cast-groups/android-build}"
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}" ANDROID_SDK_ROOT="${ANDROID_HOME:-$HOME/Android/Sdk}"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+PKG=com.castgroups
+MOCK_PORT="${MOCK_PORT:-8391}"
+
+gradle() {
+  mkdir -p "$BUILD"
+  (cd "$HERE" && ./gradlew --project-cache-dir "$BUILD/project-cache" -PbuildRoot="$BUILD" \
+     -Pkotlin.project.persistent.dir="$BUILD/kotlin" "$@")
+}
+
+case "${1:-}" in
+  build)
+    gradle :app:assembleRelease >&2
+    ls "$BUILD"/out/app/outputs/apk/release/*.apk ;;
+  test)
+    # JVM tests run against the mock server (tools/mock_server.py) on a free port; one speaker is offline.
+    PORT="$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')"
+    export MOCK_OFFLINE_ID=d4f514982a1453cae8b02c426684532e
+    python3 "$HERE/../tools/mock_server.py" --port "$PORT" --offline-ids "$MOCK_OFFLINE_ID" >"$BUILD/mock-test.log" 2>&1 &
+    MOCK_PID=$!
+    trap 'kill $MOCK_PID 2>/dev/null || true' EXIT
+    sleep 1
+    export MOCK_URL="http://127.0.0.1:$PORT"
+    gradle :app:testDebugUnitTest ;;
+  install-emulator)
+    S="${2:?usage: install-emulator <serial>}"
+    APK="$("$0" build | tail -1)"
+    adb -s "$S" install -r "$APK"
+    adb -s "$S" reverse tcp:"$MOCK_PORT" tcp:"$MOCK_PORT"
+    adb -s "$S" shell am force-stop $PKG
+    adb -s "$S" shell am start -W -n $PKG/.MainActivity \
+      --es server "http://localhost:$MOCK_PORT" --es token test ;;
+  install-phone)
+    S=$(adb devices | awk '/PHONESERIAL0/ && $2=="device"{print $1; exit}')
+    [ -n "$S" ] || { echo "phone (PHONESERIAL0) is not on adb" >&2; exit 3; }
+    UNLOCK="$HERE/../../../devtools/wear/noisedose/tools/unlock.sh"
+    "$UNLOCK" phone || true; sleep 2
+    APK="$("$0" build | tail -1)"
+    adb -s "$S" install -r "$APK"
+    adb -s "$S" shell am force-stop $PKG
+    adb -s "$S" shell am start -W -n $PKG/.MainActivity \
+      --es server "http://192.168.1.40:8391" --es tailnet "https://desktop.example.ts.net:8447" --es token "$(cat "$HOME/.config/cast-groups/token")" >/dev/null
+    sleep 3; adb -s "$S" shell am start -n $PKG/.MainActivity >/dev/null   # second start: the first can lose to the lock screen
+    sleep 4
+    mkdir -p "$BUILD/shots"
+    adb -s "$S" exec-out screencap -p >"$BUILD/shots/phone.png"
+    echo "screenshot: $BUILD/shots/phone.png (look at it, then re-lock: $UNLOCK phone --lock)" ;;
+  shot)
+    S="${2:?usage: shot <serial> <name>}"; N="${3:?name}"
+    mkdir -p "$BUILD/shots"
+    adb -s "$S" exec-out screencap -p >"$BUILD/shots/$N.png"
+    echo "$BUILD/shots/$N.png" ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
+esac

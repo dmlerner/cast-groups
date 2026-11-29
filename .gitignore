@@ -1,0 +1,28 @@
+# Python environments and caches (regenerable)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Claude Code session state (local)
+.claude/
+
+# Backups and Insync temp files
+*.bak
+*.bak.*
+.~*.insyncdl
+
+# Secrets
+.env
+
+# Android build output (the real one lives outside Drive; belt and braces)
+.gradle/
+build/
+local.properties
+*.apk
+.kotlin/
+
+.github-share-export

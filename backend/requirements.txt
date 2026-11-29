@@ -1,0 +1,7 @@
+glocaltokens
+zeroconf
+requests
+pytest
+pychromecast
+aiohttp
+pytest-aiohttp

@@ -1,0 +1,16 @@
+[Unit]
+Description=castgroupsd: Cast group widget backend (HTTP API on port 8391)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=%h/Drive/life/home-automation/cast-groups/backend
+ExecStart=%h/.local/share/cast-groups/venv/bin/python -m castgroups.server --host 0.0.0.0 --port 8391
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
