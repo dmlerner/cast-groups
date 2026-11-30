@@ -2,7 +2,7 @@
 
 The Android app and the backend are built against this file. Change it here first, in the same commit as the code.
 
-- Base URL on the LAN: `http://192.168.1.40:8391`. On the tailnet (HTTPS, `tailscale serve`, tailnet only): `https://desktop.example.ts.net:8447`, same API and token. The app tries the LAN URL first, then the tailnet one.
+- Base URL on the LAN: `http://192.168.0.10:8391`. On the tailnet (HTTPS, `tailscale serve`, tailnet only): `https://desktop.example.ts.net:8447`, same API and token. The app tries the LAN URL first, then the tailnet one.
 - Every request carries `Authorization: Bearer <token>`; the token is the content of `~/.config/cast-groups/token`
   (the backend makes it on first start, chmod 600). Wrong or missing token: 401.
 - JSON in, JSON out. Errors: `{"error": "<short reason>"}` with a 4xx/5xx status.

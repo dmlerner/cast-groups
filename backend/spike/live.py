@@ -24,7 +24,7 @@ from spike.mz import groups, ips_by_name, join, leave, show, token
 
 AUDIO_DIR = os.path.expanduser(
     "~/gdrive/life/home-automation/tv-cast-tests/mypychromecast")
-HA = "http://192.168.1.40:8123"
+HA = "http://192.168.0.10:8123"
 HA_TOKEN = open("/home/you/homeassistant/ha_token.txt").read().strip()
 T0 = time.time()
 BROWSERS: list = []
@@ -129,7 +129,7 @@ def main() -> int:
         mz.register_listener(MZL())
         mz.update_members()
         mc = grp.media_controller
-        url = f"http://192.168.1.40:{a.port}/audio.mp3"
+        url = f"http://192.168.0.10:{a.port}/audio.mp3"
         mc.play_media(url, "audio/mp3")
         mc.block_until_active(timeout=15)
         t = time.time()

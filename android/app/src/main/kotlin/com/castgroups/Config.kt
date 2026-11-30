@@ -20,7 +20,7 @@ data class ServerConfig(val server: String, val token: String, val tailnet: Stri
             return resolve(context, null)
         }
 
-        const val DEFAULT_SERVER = "http://192.168.1.40:8391"
+        const val DEFAULT_SERVER = "http://192.168.0.10:8391"
         const val DEFAULT_TAILNET = "https://desktop.example.ts.net:8447"
 
         fun resolve(context: Context, intent: Intent?): ServerConfig {

@@ -56,7 +56,7 @@ case "${1:-}" in
     adb -s "$S" install -r "$APK"
     adb -s "$S" shell am force-stop $PKG
     adb -s "$S" shell am start -W -n $PKG/.MainActivity \
-      --es server "http://192.168.1.40:8391" --es tailnet "https://desktop.example.ts.net:8447" --es token "$(cat "$HOME/.config/cast-groups/token")" >/dev/null
+      --es server "http://192.168.0.10:8391" --es tailnet "https://desktop.example.ts.net:8447" --es token "$(cat "$HOME/.config/cast-groups/token")" >/dev/null
     sleep 3; adb -s "$S" shell am start -n $PKG/.MainActivity >/dev/null   # second start: the first can lose to the lock screen
     sleep 4
     mkdir -p "$BUILD/shots"

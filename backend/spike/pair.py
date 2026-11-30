@@ -27,7 +27,7 @@ PAIR_KEYS = ("name", "uuid", "multichannel_group", "channel_selection", "stereo_
 
 
 def ha(entity: str) -> str:
-    r = requests.get(f"http://192.168.1.40:8123/api/states/{entity}",
+    r = requests.get(f"http://192.168.0.10:8123/api/states/{entity}",
                      headers={"Authorization": f"Bearer {HA_TOKEN}"}, timeout=5)
     return r.json().get("state", "?")
 
@@ -137,7 +137,7 @@ def main() -> int:
                 for d in devs.values():
                     d.set_volume(0.1)
                 g = connect(gname)
-                g.media_controller.play_media(f"http://192.168.1.40:{a.port}/audio.mp3", "audio/mp3")
+                g.media_controller.play_media(f"http://192.168.0.10:{a.port}/audio.mp3", "audio/mp3")
                 t0 = time.time()
                 while time.time() - t0 < a.secs:
                     time.sleep(2)

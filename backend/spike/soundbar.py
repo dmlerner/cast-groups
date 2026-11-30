@@ -92,7 +92,7 @@ def main() -> int:
         time.sleep(1)
         log("volumes: " + ", ".join(f"{m}={devs[m].status.volume_level:.2f}" for m in members))
         mc = grp.media_controller
-        mc.play_media("http://192.168.1.40:8799/audio.mp3", "audio/mp3")
+        mc.play_media("http://192.168.0.10:8799/audio.mp3", "audio/mp3")
         mc.block_until_active(timeout=15)
         for i in range(10):
             time.sleep(1)

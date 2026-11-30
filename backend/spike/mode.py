@@ -34,7 +34,7 @@ def play(target: str, members: list[str]) -> None:
         time.sleep(1)
         log(f"{target}: before cast: {wiim()}")
         mc = tgt.media_controller
-        mc.play_media("http://192.168.1.40:8799/audio.mp3", "audio/mp3")
+        mc.play_media("http://192.168.0.10:8799/audio.mp3", "audio/mp3")
         mc.block_until_active(timeout=15)
         for _ in range(8):
             time.sleep(1)
