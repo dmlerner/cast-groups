@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 USERNAME = "you@example.com"
-MASTER_TOKEN_PATH = Path(os.environ.get("CAST_MASTER_TOKEN", "~/.config/castgroups/master_token")).expanduser()
+MASTER_TOKEN_PATH = Path(os.environ.get("CAST_MASTER_TOKEN", "~/.config/google-keep/.master_token")).expanduser()
 STATE_DIR = Path(os.environ.get("CAST_GROUPS_STATE", "~/.local/share/cast-groups")).expanduser()
 CACHE_PATH = STATE_DIR / "tokens.json"
 MAX_AGE_S = 12 * 3600  # plan.md risk 5

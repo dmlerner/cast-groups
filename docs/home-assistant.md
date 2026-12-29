@@ -9,7 +9,7 @@ them, through castgroupsd (`docs/api.md`). The config lives in `/home/you/homeas
 |---|---|
 | `sensor.cast_group` | Number of speakers in "soundbar group" besides the soundbar. Attributes `group`, `speakers`, `updated` are `GET /api/state` as is. Polled every 30 s. |
 | `switch.cast_group_all` | On when every non-hidden, online speaker is in the group. On/off = `POST /api/all` (the soundbar stays either way). |
-| `switch.cast_group_<name>` | One per non-hidden speaker: `bedroom_speaker`, `entryway_display`, `garage_display2`, `gym_display`, `hallway_bathroom_speaker`, `kitchen_display`, `master_bath_display`, `office_bathroom_pair` (both halves of the stereo pair, added 2026-11-18, CAST-1015vt), `office_display`. Unavailable while the speaker is offline. |
+| `switch.cast_group_<name>` | One per non-hidden speaker: `bedroom_speaker`, `entryway_display`, `garage_display2`, `gym_display`, `hallway_bathroom_speaker` (named "Cast group gym speaker" since 2026-12-12: the speaker moved to the gym; entity id kept), `kitchen_display`, `master_bath_display`, `office_bathroom_pair` (both halves of the stereo pair, added 2026-11-18, CAST-1015vt), `office_display`. Unavailable while the speaker is offline. |
 | `script.cast_group_set` | `id` (cast id or `all`), `in_group` (bool). The switches call this. Fails visibly (the script errors) if castgroupsd answers non-200. |
 | `rest_command.cast_group_set` | The POST itself (membership or all). |
 

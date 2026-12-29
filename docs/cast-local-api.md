@@ -6,7 +6,7 @@ No token value ever goes in this file, the repo, a log or a ticket.
 ## Local auth tokens
 
 - **Fetch:** `glocaltokens` 0.7.6 (`GLocalAuthenticationTokens`) with username `you@example.com` and the Google master
-  token read at run time from `~/.config/castgroups/master_token`; `get_homegraph()` returns every Home device
+  token read at run time from `~/.config/google-keep/.master_token`; `get_homegraph()` returns every Home device
   with `local_auth_token`. The master token worked as is (no renewal needed).
   - Quirk: glocaltokens 0.7.6 refuses to use `master_token` unless `password` is also non-None (it only checks, never
     uses it when a master token is set). `tokens.py` passes `password="unused"`.
